@@ -91,11 +91,3 @@ Measured on the 25 solved sample requests (`python code/evaluation/evaluate.py`)
 `amount_safe_to_pay` is the weakest field: projected recurring amounts use medians, which differ slightly from the reference forecast, and messages from non-employer sources (e.g. gig-platform payout warnings) are not yet interpreted.
 
 **Fix log.** `earliest_safe_date` originally ignored cash flows that landed before the candidate payment date (e.g. a salary arriving before payday), so "wait" plans were almost never found. Fixing it, checking the full 90-day window, and rejecting "wait" plans that land after the user's deadline raised status, method, and plan matches from 16/25 to 18/25 and earliest-date matches from 11/25 to 18/25.
-
-## Token usage
-
-The scored run is fully deterministic: **0 model calls, 0 tokens, USD 0.00**. See [`code/evaluation/usage_report.md`](./code/evaluation/usage_report.md).
-
----
-
-Read [`problem_statement.md`](./problem_statement.md) for the challenge spec, [`work.md`](./work.md) for the step-by-step build log and architecture rationale, and [`log.txt`](./log.txt) for the session timeline.
