@@ -225,8 +225,8 @@ def _partial_candidate(ds: Dataset, fc: UserForecast, min_balance: float,
 
 def _wait_candidate(fc: UserForecast, min_balance: float, r: Request,
                     earliest: Optional[date]) -> Optional[Candidate]:
-    if earliest is None:
-        return None
+    if earliest is None or earliest > r.desired_completion_date:
+        return None  # waiting past the deadline does not complete the request
     leg = (earliest, r.requested_amount)
     if not simulate(fc, min_balance, schedule=[leg]).ok:
         return None

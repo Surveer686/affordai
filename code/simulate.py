@@ -169,16 +169,19 @@ def earliest_safe_date(fc: UserForecast, amount: float, min_balance: float,
         ok_pre = all(v >= min_balance - 1e-6 for dd, v in pre.items() if dd < d)
         if not ok_pre:
             continue
-        # walk from d with the payment applied
-        bal = b0 - amount
-        ok = True
-        for f in horizon:
-            if f.day < d:
+        # end-of-day balance on d with the payment applied: every flow up to
+        # and including d has already landed (e.g. a salary credited before d)
+        bal = b0 - amount + sum(f.amount for f in flows if f.day <= d)
+        ok = bal >= min_balance - 1e-6
+        # then walk the rest of the 90-day forecast, not just to the deadline
+        for f in flows:
+            if not ok:
+                break
+            if f.day <= d:
                 continue
             bal += f.amount
             if bal < min_balance - 1e-6:
                 ok = False
-                break
         if ok:
             return d
     return None
