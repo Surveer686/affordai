@@ -66,7 +66,8 @@ code/
   validate.py      Stage 7 output contract validator
   run_full.py      Stage 9 full 250-request run
   evidence/        checked-in image-derived amounts
-  evaluation/      usage_report.md (token accounting)
+  evaluation/      evaluate.py (accuracy on the 25 solved samples),
+                   usage_report.md (token accounting)
   devtools/        tuning/diagnostic scripts used during development
 dataset/           challenge inputs (unchanged)
 output.csv         generated predictions (250 rows)
@@ -76,7 +77,20 @@ work.md            detailed architecture & work log
 
 ## Accuracy
 
-Tuned on the 25 solved sample requests: **16/25** exact `affordability_status` and **16/25** exact `recommended_payment_method` matches, with all `not_affordable` cases correct. Residual gaps trace to the reference forecast's exact recurring-amount statistic; our projection uses medians (conservative) — see `work.md` for the full tuning methodology.
+Measured on the 25 solved sample requests (`python code/evaluation/evaluate.py`):
+
+| Field | Correct |
+|---|---:|
+| `affordability_status` | 18/25 |
+| `recommended_payment_method` | 18/25 |
+| `payment_plan` | 18/25 |
+| `earliest_date_for_full_payment` | 18/25 |
+| `spending_changes_needed` | 22/25 |
+| `amount_safe_to_pay` (exact / within 1%) | 3/25 / 6/25 |
+
+`amount_safe_to_pay` is the weakest field: projected recurring amounts use medians, which differ slightly from the reference forecast, and messages from non-employer sources (e.g. gig-platform payout warnings) are not yet interpreted.
+
+**Fix log.** `earliest_safe_date` originally ignored cash flows that landed before the candidate payment date (e.g. a salary arriving before payday), so "wait" plans were almost never found. Fixing it, checking the full 90-day window, and rejecting "wait" plans that land after the user's deadline raised status, method, and plan matches from 16/25 to 18/25 and earliest-date matches from 11/25 to 18/25.
 
 ## Token usage
 
